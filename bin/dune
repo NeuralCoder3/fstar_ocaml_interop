@@ -1,0 +1,5 @@
+(executable
+ (public_name test)
+ (name main)
+ (preprocess (pps ppx_z))
+ (libraries test))

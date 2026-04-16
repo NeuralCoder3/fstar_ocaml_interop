@@ -1,0 +1,22 @@
+(library
+ (name test)
+ ; You must link fstarlib, otherwise OCaml won't recognize F*'s `Prims` module
+ (libraries fstar.lib)
+ (modules MyMath)
+)
+
+(library
+ (name ppx_z)
+ (modules ppx_z)
+ (kind ppx_rewriter)
+ (libraries ppxlib)
+ ; [%expr ...] syntax
+ (preprocess (pps ppxlib.metaquot)))
+
+(rule
+ (targets MyMath.ml)
+ (deps MyMath.fst)
+ (action
+  ; generate OCaml, put it in the current dir (.), 
+  ; and extract only this module to prevent it from extracting the whole F* standard lib.
+  (run fstar.exe --codegen OCaml --odir . --extract MyMath %{deps})))
